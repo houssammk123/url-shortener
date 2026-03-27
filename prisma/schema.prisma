@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Link {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  url       String
+  shortCode String   @unique
+  title     String?
+  clicks    Click[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Click {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  linkId    String   @db.ObjectId
+  link      Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  ip        String?
+  country   String?
+  city      String?
+  browser   String?
+  os        String?
+  referer   String?
+  createdAt DateTime @default(now())
+}
